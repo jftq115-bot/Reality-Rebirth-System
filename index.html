@@ -1,0 +1,1267 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>拉拉的神奇寶貝｜現實轉生系統</title>
+<style>
+  :root {
+    --bg: #0c0a12;
+    --panel: #161322;
+    --panel-2: #1f1a30;
+    --border: #4a3f6b;
+    --text: #f4f1ff;
+    --muted: #a49bc2;
+    /* 取自使用者 Cyberpunk 色票 */
+    --pink: #ff1a75;
+    --magenta: #f222ff;
+    --cyan: #00e5ff;
+    --cyan-soft: #9df4ff;
+    --purple: #7b00ff;
+    --green: #14e600;
+    --lime: #b5e600;
+    --orange: #ff8c00;
+    --red: #ff1738;
+  }
+
+  * {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    margin: 0;
+    padding: 0 0 84px 0;
+    background: var(--bg);
+    background-image:
+      linear-gradient(rgba(0, 229, 255, 0.04) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255, 26, 117, 0.04) 1px, transparent 1px);
+    background-size: 20px 20px;
+    color: var(--text);
+    font-family: ui-monospace, "Cascadia Mono", "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", monospace;
+    line-height: 1.45;
+  }
+
+  .wrap {
+    max-width: 600px;
+    margin: 0 auto;
+    padding: 12px;
+  }
+
+  /* 像素卡片 */
+  .card {
+    background: var(--panel);
+    border: 3px solid var(--cyan);
+    box-shadow: 4px 4px 0 var(--purple);
+    padding: 14px;
+    margin-bottom: 14px;
+    position: relative;
+  }
+
+  .card.pink {
+    border-color: var(--pink);
+    box-shadow: 4px 4px 0 #55002a;
+  }
+
+  .card.green {
+    border-color: var(--green);
+    box-shadow: 4px 4px 0 #0a4d00;
+  }
+
+  .card.orange {
+    border-color: var(--orange);
+    box-shadow: 4px 4px 0 #5c2800;
+  }
+
+  h1, h2, h3 {
+    margin: 0 0 10px 0;
+    letter-spacing: 0.5px;
+    font-weight: 800;
+  }
+
+  h1 {
+    font-size: 1.25rem;
+    color: var(--cyan-soft);
+    text-shadow: 2px 2px 0 var(--purple);
+  }
+
+  h2 {
+    font-size: 1rem;
+    color: var(--pink);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .badge {
+    display: inline-block;
+    font-size: 0.72rem;
+    padding: 2px 7px;
+    border: 2px solid var(--cyan);
+    background: #07222b;
+    color: var(--cyan-soft);
+    font-weight: 700;
+  }
+
+  .badge.pink {
+    border-color: var(--pink);
+    background: #33001a;
+    color: #ffb3d4;
+  }
+
+  .badge.green {
+    border-color: var(--green);
+    background: #0a2b00;
+    color: #b7ff9e;
+  }
+
+  .badge.orange {
+    border-color: var(--orange);
+    background: #331900;
+    color: #ffd399;
+  }
+
+  .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    margin-top: 10px;
+  }
+
+  .stat-box {
+    background: var(--panel-2);
+    border: 2px solid var(--border);
+    padding: 8px;
+    text-align: center;
+  }
+
+  .stat-label {
+    font-size: 0.7rem;
+    color: var(--muted);
+  }
+
+  .stat-val {
+    font-size: 1.15rem;
+    font-weight: 900;
+    margin-top: 2px;
+  }
+
+  .val-cyan { color: var(--cyan); }
+  .val-orange { color: var(--orange); }
+  .val-green { color: var(--green); }
+  .val-pink { color: var(--pink); }
+
+  /* 像素進度條 */
+  .bar-wrap {
+    background: #09070e;
+    border: 2px solid var(--border);
+    height: 18px;
+    position: relative;
+    margin: 6px 0 4px 0;
+    overflow: hidden;
+  }
+
+  .bar-fill {
+    height: 100%;
+    width: 0%;
+    background: repeating-linear-gradient(
+      90deg,
+      var(--cyan) 0px,
+      var(--cyan) 8px,
+      #0099b8 8px,
+      #0099b8 10px
+    );
+    transition: width 0.25s ease;
+  }
+
+  .bar-fill.pink {
+    background: repeating-linear-gradient(
+      90deg,
+      var(--pink) 0px,
+      var(--pink) 8px,
+      #b0004d 8px,
+      #b0004d 10px
+    );
+  }
+
+  .bar-fill.green {
+    background: repeating-linear-gradient(
+      90deg,
+      var(--green) 0px,
+      var(--green) 8px,
+      #0e8c00 8px,
+      #0e8c00 10px
+    );
+  }
+
+  .bar-meta {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.72rem;
+    color: var(--muted);
+  }
+
+  /* 按鈕 */
+  button {
+    font-family: inherit;
+    font-weight: 800;
+    font-size: 0.9rem;
+    padding: 10px 12px;
+    border: 2px solid var(--cyan);
+    background: #0a2530;
+    color: var(--cyan-soft);
+    box-shadow: 3px 3px 0 #000;
+    cursor: pointer;
+    border-radius: 0;
+    touch-action: manipulation;
+  }
+
+  button:active {
+    transform: translate(2px, 2px);
+    box-shadow: 1px 1px 0 #000;
+  }
+
+  button.primary {
+    border-color: var(--pink);
+    background: var(--pink);
+    color: #fff;
+  }
+
+  button.green {
+    border-color: var(--green);
+    background: #103b00;
+    color: #c8ffb3;
+  }
+
+  button.orange {
+    border-color: var(--orange);
+    background: #3d1f00;
+    color: #ffd7a6;
+  }
+
+  button.danger {
+    border-color: var(--red);
+    background: #3a000d;
+    color: #ffb3c1;
+  }
+
+  button.ghost {
+    border-color: var(--border);
+    background: var(--panel-2);
+    color: var(--text);
+  }
+
+  button.sm {
+    padding: 5px 8px;
+    font-size: 0.76rem;
+    box-shadow: 2px 2px 0 #000;
+  }
+
+  button:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+
+  /* 表單 */
+  label {
+    display: block;
+    font-size: 0.76rem;
+    color: var(--muted);
+    margin: 8px 0 4px 0;
+  }
+
+  input, select {
+    width: 100%;
+    padding: 9px 10px;
+    background: #0b0813;
+    border: 2px solid var(--border);
+    color: var(--text);
+    font-family: inherit;
+    font-size: 0.92rem;
+    border-radius: 0;
+  }
+
+  input:focus, select:focus {
+    outline: none;
+    border-color: var(--cyan);
+  }
+
+  .row {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+  }
+
+  .row > * {
+    flex: 1;
+  }
+
+  /* 計時器 */
+  .timer-display {
+    font-size: 2.6rem;
+    font-weight: 900;
+    text-align: center;
+    letter-spacing: 2px;
+    color: var(--cyan);
+    text-shadow: 3px 3px 0 var(--purple);
+    background: #07050c;
+    border: 3px solid var(--border);
+    padding: 14px 8px;
+    margin: 10px 0;
+  }
+
+  /* 清單項目 */
+  .item {
+    background: var(--panel-2);
+    border: 2px solid var(--border);
+    padding: 10px;
+    margin-bottom: 8px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .item-title {
+    font-weight: 800;
+    font-size: 0.95rem;
+  }
+
+  .item-sub {
+    font-size: 0.74rem;
+    color: var(--muted);
+    margin-top: 2px;
+  }
+
+  /* 技能折疊區塊 */
+  .skill-group {
+    margin-bottom: 12px;
+    padding: 10px;
+    background: var(--panel-2);
+    border: 2px solid var(--border);
+  }
+
+  /* 底部導覽列 */
+  .nav {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: #09060f;
+    border-top: 3px solid var(--pink);
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    z-index: 50;
+  }
+
+  .nav button {
+    border: none;
+    box-shadow: none;
+    background: transparent;
+    color: var(--muted);
+    padding: 12px 4px;
+    font-size: 0.78rem;
+  }
+
+  .nav button.active {
+    background: #240018;
+    color: var(--cyan);
+    border-top: 3px solid var(--cyan);
+    margin-top: -3px;
+  }
+
+  .tab { display: none; }
+  .tab.active { display: block; }
+
+  .toast {
+    position: fixed;
+    top: 12px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: var(--green);
+    color: #051700;
+    border: 3px solid #000;
+    box-shadow: 4px 4px 0 #000;
+    padding: 8px 14px;
+    font-weight: 900;
+    font-size: 0.85rem;
+    z-index: 100;
+    display: none;
+    max-width: 92vw;
+    text-align: center;
+  }
+
+  .muted-note {
+    font-size: 0.72rem;
+    color: var(--muted);
+    margin-top: 6px;
+  }
+
+  .divider {
+    border-top: 2px dashed var(--border);
+    margin: 12px 0;
+  }
+</style>
+</head>
+<body>
+
+<div id="toast" class="toast"></div>
+
+<div class="wrap">
+  <!-- 頁籤 1：角色主面板 -->
+  <section id="tab-home" class="tab active">
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;">
+        <div>
+          <div class="badge pink" style="margin-bottom:4px;">CYBERPUNK RPG</div>
+          <h1 id="char-name-display">拉拉的神奇寶貝</h1>
+        </div>
+        <div class="badge green" id="streak-badge">🔥 連續 0 天 (1.0x)</div>
+      </div>
+
+      <div style="margin-top:8px;">
+        <div style="display:flex;justify-content:space-between;align-items:baseline;">
+          <span style="font-weight:900;font-size:1.05rem;">角色 <span id="char-lv" class="val-cyan">Lv.1</span></span>
+          <span style="font-size:0.75rem;color:var(--muted);" id="char-xp-text">0 / 100 XP</span>
+        </div>
+        <div class="bar-wrap"><div id="char-xp-bar" class="bar-fill"></div></div>
+        <div class="bar-meta">
+          <span>總累積經驗：<b id="char-total-xp">0</b> XP</span>
+          <span>下一級公式：ROUND(100×L^1.5, -1)</span>
+        </div>
+      </div>
+
+      <div class="stats-grid">
+        <div class="stat-box">
+          <div class="stat-label">目前金幣</div>
+          <div class="stat-val val-orange" id="char-gold">0</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">連續達成</div>
+          <div class="stat-val val-green" id="char-streak">0 天</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">目前加成</div>
+          <div class="stat-val val-pink" id="char-mult">1.0x</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 技能等級總覽 -->
+    <div class="card pink">
+      <h2>
+        <span>⚡ 技能等級雙軌</span>
+        <span class="badge">60 × L / 級</span>
+      </h2>
+      <div id="skills-overview"></div>
+    </div>
+
+    <!-- 今日快速任務 -->
+    <div class="card green">
+      <h2>
+        <span>✅ 今日快速任務</span>
+        <span class="badge green" id="today-date-badge"></span>
+      </h2>
+      <div id="quick-tasks-list"></div>
+      <div class="muted-note">💡 連續達成加成：第 2 天起 1.1x、第 3 天 1.2x、第 5 天 1.3x、第 7 天以上 1.5x（XP 與金幣同步加成）。</div>
+    </div>
+  </section>
+
+  <!-- 頁籤 2：專注計時 -->
+  <section id="tab-timer" class="tab">
+    <div class="card">
+      <h2>
+        <span>⏱️ 修練計時器</span>
+        <span class="badge pink">結束自動結算</span>
+      </h2>
+
+      <label for="timer-skill">選擇技能分類</label>
+      <select id="timer-skill"></select>
+
+      <label for="timer-subtask">對應項目（選填）</label>
+      <select id="timer-subtask"></select>
+
+      <div class="timer-display" id="timer-display">00:00</div>
+
+      <div class="row">
+        <button id="btn-timer-start" class="green">▶ 開始</button>
+        <button id="btn-timer-pause" class="orange" disabled>⏸ 暫停</button>
+        <button id="btn-timer-finish" class="primary" disabled>■ 結束並領獎</button>
+      </div>
+
+      <div class="muted-note">
+        * 以分鐘計算（未滿 1 分鐘按 1 分鐘計，方便測試；若要放棄本次計時可點下方重設）。<br>
+        * 預設 1 分鐘 = 1 基礎 XP = 1 基礎金幣，並自動套用連續達成倍率。
+      </div>
+      <div style="margin-top:8px;">
+        <button id="btn-timer-reset" class="ghost sm" style="width:100%;">✕ 重設（不寫入紀錄）</button>
+      </div>
+    </div>
+
+    <div class="card pink">
+      <h2><span>📜 近期紀錄（最新 15 筆）</span></h2>
+      <div id="recent-logs"></div>
+    </div>
+  </section>
+
+  <!-- 頁籤 3：獎勵商店 -->
+  <section id="tab-shop" class="tab">
+    <div class="card orange">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <h2><span>🛒 獎勵商店</span></h2>
+        <div class="badge orange" style="font-size:0.9rem;">💰 <span id="shop-gold">0</span> 金幣</div>
+      </div>
+      <div id="shop-list" style="margin-top:8px;"></div>
+    </div>
+
+    <div class="card">
+      <h2><span>➕ 新增 / 修改商品</span></h2>
+      <input type="hidden" id="edit-item-id">
+      <label for="item-name">商品名稱</label>
+      <input id="item-name" type="text" placeholder="例如：tomica迷你四驅車">
+      <label for="item-cost">兌換所需金幣（可隨時修改）</label>
+      <input id="item-cost" type="number" min="1" step="1" placeholder="例如：500">
+      <div class="row" style="margin-top:10px;">
+        <button id="btn-save-item" class="primary">💾 儲存商品</button>
+        <button id="btn-cancel-item" class="ghost" style="display:none;">取消編輯</button>
+      </div>
+    </div>
+
+    <div class="card green">
+      <h2><span>🎒 兌換紀錄</span></h2>
+      <div id="purchase-logs"></div>
+    </div>
+  </section>
+
+  <!-- 頁籤 4：自訂管理 & 備份 -->
+  <section id="tab-settings" class="tab">
+    <div class="card">
+      <h2><span>👤 角色設定</span></h2>
+      <label for="input-char-name">角色名稱（背景 ID 固定鎖定，改名不影響紀錄）</label>
+      <div class="row">
+        <input id="input-char-name" type="text" placeholder="輸入角色名稱">
+        <button id="btn-save-char" class="primary" style="flex:0 0 90px;">儲存</button>
+      </div>
+    </div>
+
+    <div class="card pink">
+      <h2><span>🧩 新增技能分類</span></h2>
+      <label for="new-skill-name">技能名稱</label>
+      <input id="new-skill-name" type="text" placeholder="例如：閱讀、繪畫">
+      <button id="btn-add-skill" class="green" style="width:100%;margin-top:10px;">＋ 新增技能</button>
+      <div class="divider"></div>
+      <div id="manage-skills-list"></div>
+    </div>
+
+    <div class="card green">
+      <h2><span>🎯 新增任務 / 子項目</span></h2>
+      <label for="new-task-skill">所屬技能分類</label>
+      <select id="new-task-skill"></select>
+      <label for="new-task-name">任務名稱</label>
+      <input id="new-task-name" type="text" placeholder="例如：編曲 30 分鐘、喝水">
+      <div class="row">
+        <div>
+          <label for="new-task-xp">基礎 XP</label>
+          <input id="new-task-xp" type="number" min="1" value="15">
+        </div>
+        <div>
+          <label for="new-task-gold">基礎金幣</label>
+          <input id="new-task-gold" type="number" min="0" value="15">
+        </div>
+      </div>
+      <button id="btn-add-task" class="primary" style="width:100%;margin-top:10px;">＋ 新增任務</button>
+    </div>
+
+    <div class="card orange">
+      <h2><span>💾 資料備份與還原</span></h2>
+      <div class="row">
+        <button id="btn-export-json" class="green">⬇ 匯出 JSON</button>
+        <button id="btn-import-trigger" class="orange">⬆ 匯入 JSON</button>
+      </div>
+      <input type="file" id="import-file" accept=".json,application/json" style="display:none;">
+      <div class="divider"></div>
+      <button id="btn-reset-all" class="danger sm" style="width:100%;">⚠ 清空所有紀錄並恢復預設</button>
+    </div>
+  </section>
+</div>
+
+<!-- 底部導覽 -->
+<nav class="nav">
+  <button class="active" data-tab="tab-home">🏠<br>面板</button>
+  <button data-tab="tab-timer">⏱️<br>計時</button>
+  <button data-tab="tab-shop">🛒<br>商店</button>
+  <button data-tab="tab-settings">⚙️<br>管理</button>
+</nav>
+
+<script>
+(() => {
+  const STORAGE_KEY = "lala_pokemon_rebirth_v1";
+  const DEFAULT_CHAR_ID = "char_main";
+
+  function todayStr() {
+    const d = new Date();
+    const y = d.getFullYear();
+    const m = String(d.getMonth() + 1).padStart(2, "0");
+    const day = String(d.getDate()).padStart(2, "0");
+    return `${y}-${m}-${day}`;
+  }
+
+  function diffDays(dateA, dateB) {
+    const a = new Date(dateA + "T00:00:00");
+    const b = new Date(dateB + "T00:00:00");
+    return Math.round((b - a) / 86400000);
+  }
+
+  function getDefaultState() {
+    return {
+      version: 1,
+      character: {
+        id: DEFAULT_CHAR_ID,
+        name: "拉拉的神奇寶貝"
+      },
+      skills: [
+        { id: "sk_music", name: "音樂創作" },
+        { id: "sk_care", name: "身心照護" },
+        { id: "sk_drive", name: "開車" }
+      ],
+      tasks: [
+        { id: "tk_arrange", skillId: "sk_music", name: "編曲", xp: 30, gold: 30 },
+        { id: "tk_dj", skillId: "sk_music", name: "DJ", xp: 30, gold: 30 },
+        { id: "tk_water", skillId: "sk_care", name: "喝水", xp: 10, gold: 10 },
+        { id: "tk_relax", skillId: "sk_care", name: "放鬆", xp: 15, gold: 15 },
+        { id: "tk_workout", skillId: "sk_care", name: "運動", xp: 30, gold: 30 },
+        { id: "tk_sleep", skillId: "sk_care", name: "睡眠", xp: 20, gold: 20 },
+        { id: "tk_drive", skillId: "sk_drive", name: "開車練習", xp: 25, gold: 25 }
+      ],
+      shopItems: [
+        { id: "sp_tomica", name: "tomica迷你四驅車", cost: 300 }
+      ],
+      logs: [],      // { id, charId, type:'timer'|'task', skillId, skillName, title, minutes, baseXp, baseGold, mult, xpDelta, goldDelta, date, createdAt }
+      purchases: []  // { id, charId, itemId, itemName, cost, date, createdAt }
+    };
+  }
+
+  let state = loadState();
+
+  function loadState() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return getDefaultState();
+      const parsed = JSON.parse(raw);
+      return Object.assign(getDefaultState(), parsed);
+    } catch (e) {
+      return getDefaultState();
+    }
+  }
+
+  function saveState() {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  }
+
+  function showToast(msg) {
+    const el = document.getElementById("toast");
+    el.textContent = msg;
+    el.style.display = "block";
+    clearTimeout(showToast._t);
+    showToast._t = setTimeout(() => { el.style.display = "none"; }, 2200);
+  }
+
+  // ===== 雙軌公式 =====
+  // 角色單級需求：ROUND(100 * L^1.5, -1)
+  function charNeedXp(level) {
+    return Math.round((100 * Math.pow(level, 1.5)) / 10) * 10;
+  }
+
+  function calcCharLevel(totalXp) {
+    let lv = 1;
+    let remain = Math.max(0, totalXp);
+    while (remain >= charNeedXp(lv)) {
+      remain -= charNeedXp(lv);
+      lv++;
+    }
+    const need = charNeedXp(lv);
+    return { level: lv, current: remain, need, pct: Math.min(100, (remain / need) * 100) };
+  }
+
+  // 技能單級需求：60 * L
+  function skillNeedXp(level) {
+    return 60 * level;
+  }
+
+  function calcSkillLevel(totalXp) {
+    let lv = 1;
+    let remain = Math.max(0, totalXp);
+    while (remain >= skillNeedXp(lv)) {
+      remain -= skillNeedXp(lv);
+      lv++;
+    }
+    const need = skillNeedXp(lv);
+    return { level: lv, current: remain, need, pct: Math.min(100, (remain / need) * 100) };
+  }
+
+  // ===== 連續達成天數與倍率 =====
+  function calcStreak() {
+    const daysSet = new Set(state.logs.map(l => l.date));
+    if (daysSet.size === 0) return 0;
+    const today = todayStr();
+    const sorted = Array.from(daysSet).sort().reverse();
+    const latest = sorted[0];
+    const gap = diffDays(latest, today);
+    if (gap > 1) return 0; // 超過 1 天沒達成就中斷
+
+    let streak = 1;
+    for (let i = 1; i < sorted.length; i++) {
+      if (diffDays(sorted[i], sorted[i - 1]) === 1) {
+        streak++;
+      } else {
+        break;
+      }
+    }
+    return streak;
+  }
+
+  function getMultiplier(streak) {
+    if (streak >= 7) return 1.5;
+    if (streak >= 5) return 1.3;
+    if (streak >= 3) return 1.2;
+    if (streak >= 2) return 1.1;
+    return 1.0;
+  }
+
+  // 預覽「如果現在完成一筆」會拿到的倍率
+  function getNextActionMultiplier() {
+    const today = todayStr();
+    const doneToday = state.logs.some(l => l.date === today);
+    const curStreak = calcStreak();
+    const effectiveStreak = doneToday ? curStreak : curStreak + 1;
+    return getMultiplier(effectiveStreak);
+  }
+
+  // ===== 統一重算（Single Source of Truth）=====
+  function computeTotals() {
+    let totalXp = 0;
+    let earnedGold = 0;
+    const skillXpMap = {};
+    state.skills.forEach(s => skillXpMap[s.id] = 0);
+
+    state.logs.forEach(l => {
+      totalXp += Number(l.xpDelta) || 0;
+      earnedGold += Number(l.goldDelta) || 0;
+      if (l.skillId) {
+        skillXpMap[l.skillId] = (skillXpMap[l.skillId] || 0) + (Number(l.xpDelta) || 0);
+      }
+    });
+
+    const spentGold = state.purchases.reduce((sum, p) => sum + (Number(p.cost) || 0), 0);
+    const gold = Math.max(0, earnedGold - spentGold);
+    const streak = calcStreak();
+    const mult = getMultiplier(streak);
+    return { totalXp, earnedGold, spentGold, gold, streak, mult, skillXpMap };
+  }
+
+  // ===== 畫面渲染 =====
+  function renderAll() {
+    const t = computeTotals();
+    const charLvInfo = calcCharLevel(t.totalXp);
+
+    // 面板基本資料
+    document.getElementById("char-name-display").textContent = state.character.name;
+    document.getElementById("input-char-name").value = state.character.name;
+    document.getElementById("char-lv").textContent = `Lv.${charLvInfo.level}`;
+    document.getElementById("char-xp-text").textContent = `${charLvInfo.current} / ${charLvInfo.need} XP`;
+    document.getElementById("char-xp-bar").style.width = `${charLvInfo.pct.toFixed(1)}%`;
+    document.getElementById("char-total-xp").textContent = t.totalXp;
+    document.getElementById("char-gold").textContent = t.gold;
+    document.getElementById("shop-gold").textContent = t.gold;
+    document.getElementById("char-streak").textContent = `${t.streak} 天`;
+    document.getElementById("char-mult").textContent = `${t.mult.toFixed(1)}x`;
+    document.getElementById("streak-badge").textContent = `🔥 連續 ${t.streak} 天 (${t.mult.toFixed(1)}x)`;
+    document.getElementById("today-date-badge").textContent = todayStr();
+
+    // 技能總覽
+    const skillsOverview = document.getElementById("skills-overview");
+    skillsOverview.innerHTML = "";
+    state.skills.forEach(sk => {
+      const xp = t.skillXpMap[sk.id] || 0;
+      const info = calcSkillLevel(xp);
+      const div = document.createElement("div");
+      div.style.marginBottom = "10px";
+      div.innerHTML = `
+        <div style="display:flex;justify-content:space-between;font-size:0.88rem;font-weight:800;">
+          <span>${esc(sk.name)}</span>
+          <span class="val-pink">Lv.${info.level}</span>
+        </div>
+        <div class="bar-wrap"><div class="bar-fill pink" style="width:${info.pct.toFixed(1)}%"></div></div>
+        <div class="bar-meta">
+          <span>累積 ${xp} XP</span>
+          <span>${info.current} / ${info.need} XP</span>
+        </div>
+      `;
+      skillsOverview.appendChild(div);
+    });
+
+    // 今日快速任務（依技能分組）
+    const quickTasks = document.getElementById("quick-tasks-list");
+    quickTasks.innerHTML = "";
+    const today = todayStr();
+    state.skills.forEach(sk => {
+      const tasks = state.tasks.filter(tk => tk.skillId === sk.id);
+      if (!tasks.length) return;
+      const box = document.createElement("div");
+      box.className = "skill-group";
+      const head = document.createElement("div");
+      head.style.cssText = "font-size:0.82rem;font-weight:800;color:var(--cyan-soft);margin-bottom:6px;";
+      head.textContent = `▸ ${sk.name}`;
+      box.appendChild(head);
+
+      tasks.forEach(tk => {
+        const doneCount = state.logs.filter(l => l.date === today && l.taskId === tk.id).length;
+        const row = document.createElement("div");
+        row.className = "item";
+        row.innerHTML = `
+          <div>
+            <div class="item-title">${esc(tk.name)} ${doneCount > 0 ? `<span class="badge green">今日×${doneCount}</span>` : ""}</div>
+            <div class="item-sub">基礎 +${tk.xp} XP / +${tk.gold} 金幣</div>
+          </div>
+          <button class="green sm">完成</button>
+        `;
+        row.querySelector("button").addEventListener("click", () => completeTask(tk));
+        box.appendChild(row);
+      });
+      quickTasks.appendChild(box);
+    });
+
+    // 下拉選單更新
+    updateSelects();
+
+    // 近期紀錄
+    const recentLogs = document.getElementById("recent-logs");
+    recentLogs.innerHTML = "";
+    const logsSlice = state.logs.slice().reverse().slice(0, 15);
+    if (!logsSlice.length) {
+      recentLogs.innerHTML = `<div class="muted-note">還沒有修練紀錄，快去完成任務或開始計時吧！</div>`;
+    } else {
+      logsSlice.forEach(l => {
+        const el = document.createElement("div");
+        el.className = "item";
+        el.innerHTML = `
+          <div>
+            <div class="item-title">${esc(l.title)} <span class="badge">${esc(l.skillName)}</span></div>
+            <div class="item-sub">${l.date}｜+${l.xpDelta} XP / +${l.goldDelta} 💰 (${l.mult.toFixed(1)}x)</div>
+          </div>
+          <button class="danger sm">刪</button>
+        `;
+        el.querySelector("button").addEventListener("click", () => {
+          if (confirm(`確定刪除「${l.title}」？刪除後將自動重算經驗與金幣。`)) {
+            state.logs = state.logs.filter(x => x.id !== l.id);
+            saveState();
+            renderAll();
+            showToast("已刪除並重新計算！");
+          }
+        });
+        recentLogs.appendChild(el);
+      });
+    }
+
+    // 商店商品列表
+    const shopList = document.getElementById("shop-list");
+    shopList.innerHTML = "";
+    if (!state.shopItems.length) {
+      shopList.innerHTML = `<div class="muted-note">目前沒有商品，請在下方新增。</div>`;
+    } else {
+      state.shopItems.forEach(item => {
+        const canBuy = t.gold >= item.cost;
+        const el = document.createElement("div");
+        el.className = "item";
+        el.innerHTML = `
+          <div>
+            <div class="item-title">${esc(item.name)}</div>
+            <div class="item-sub">需要 <b class="val-orange">${item.cost}</b> 金幣</div>
+          </div>
+          <div style="display:flex;gap:5px;">
+            <button class="orange sm" ${canBuy ? "" : "disabled"}>兌換</button>
+            <button class="ghost sm">改</button>
+            <button class="danger sm">刪</button>
+          </div>
+        `;
+        const [btnBuy, btnEdit, btnDel] = el.querySelectorAll("button");
+        btnBuy.addEventListener("click", () => buyItem(item));
+        btnEdit.addEventListener("click", () => startEditItem(item));
+        btnDel.addEventListener("click", () => {
+          if (confirm(`確定刪除商品「${item.name}」？`)) {
+            state.shopItems = state.shopItems.filter(x => x.id !== item.id);
+            saveState();
+            renderAll();
+          }
+        });
+        shopList.appendChild(el);
+      });
+    }
+
+    // 兌換紀錄
+    const purchaseLogs = document.getElementById("purchase-logs");
+    purchaseLogs.innerHTML = "";
+    if (!state.purchases.length) {
+      purchaseLogs.innerHTML = `<div class="muted-note">尚未兌換任何獎勵。</div>`;
+    } else {
+      state.purchases.slice().reverse().slice(0, 15).forEach(p => {
+        const el = document.createElement("div");
+        el.className = "item";
+        el.innerHTML = `
+          <div>
+            <div class="item-title">🎁 ${esc(p.itemName)}</div>
+            <div class="item-sub">${p.date}｜花費 ${p.cost} 金幣</div>
+          </div>
+        `;
+        purchaseLogs.appendChild(el);
+      });
+    }
+
+    // 管理分頁：技能與任務清單
+    const manageSkills = document.getElementById("manage-skills-list");
+    manageSkills.innerHTML = "";
+    state.skills.forEach(sk => {
+      const box = document.createElement("div");
+      box.className = "skill-group";
+      const tasks = state.tasks.filter(tk => tk.skillId === sk.id);
+      box.innerHTML = `
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+          <b>${esc(sk.name)}</b>
+          <button class="danger sm">刪技能</button>
+        </div>
+        <div class="tasks-holder"></div>
+      `;
+      box.querySelector("button").addEventListener("click", () => {
+        if (confirm(`刪除技能「${sk.name}」？（已紀錄的歷史經驗仍保留在角色總經驗中）`)) {
+          state.skills = state.skills.filter(x => x.id !== sk.id);
+          state.tasks = state.tasks.filter(x => x.skillId !== sk.id);
+          saveState();
+          renderAll();
+        }
+      });
+      const holder = box.querySelector(".tasks-holder");
+      tasks.forEach(tk => {
+        const tr = document.createElement("div");
+        tr.style.cssText = "display:flex;justify-content:space-between;align-items:center;font-size:0.8rem;padding:4px 0;border-top:1px dashed var(--border);";
+        tr.innerHTML = `
+          <span>└ ${esc(tk.name)} (${tk.xp}XP / ${tk.gold}💰)</span>
+          <button class="ghost sm">移除</button>
+        `;
+        tr.querySelector("button").addEventListener("click", () => {
+          state.tasks = state.tasks.filter(x => x.id !== tk.id);
+          saveState();
+          renderAll();
+        });
+        holder.appendChild(tr);
+      });
+      manageSkills.appendChild(box);
+    });
+  }
+
+  function updateSelects() {
+    const timerSkill = document.getElementById("timer-skill");
+    const newTaskSkill = document.getElementById("new-task-skill");
+    const prevTimerSkill = timerSkill.value;
+    const prevNewSkill = newTaskSkill.value;
+
+    timerSkill.innerHTML = "";
+    newTaskSkill.innerHTML = "";
+    state.skills.forEach(sk => {
+      timerSkill.add(new Option(sk.name, sk.id));
+      newTaskSkill.add(new Option(sk.name, sk.id));
+    });
+    if (state.skills.some(s => s.id === prevTimerSkill)) timerSkill.value = prevTimerSkill;
+    if (state.skills.some(s => s.id === prevNewSkill)) newTaskSkill.value = prevNewSkill;
+
+    updateSubtaskSelect();
+  }
+
+  function updateSubtaskSelect() {
+    const skId = document.getElementById("timer-skill").value;
+    const sub = document.getElementById("timer-subtask");
+    sub.innerHTML = "";
+    sub.add(new Option("（自由修練）", ""));
+    state.tasks.filter(tk => tk.skillId === skId).forEach(tk => {
+      sub.add(new Option(tk.name, tk.id));
+    });
+  }
+
+  document.getElementById("timer-skill").addEventListener("change", updateSubtaskSelect);
+
+  function completeTask(tk) {
+    const sk = state.skills.find(s => s.id === tk.skillId);
+    const mult = getNextActionMultiplier();
+    const xpDelta = Math.round(tk.xp * mult);
+    const goldDelta = Math.round(tk.gold * mult);
+
+    state.logs.push({
+      id: "log_" + Date.now() + "_" + Math.floor(Math.random() * 1000),
+      charId: DEFAULT_CHAR_ID,
+      type: "task",
+      taskId: tk.id,
+      skillId: tk.skillId,
+      skillName: sk ? sk.name : "一般",
+      title: tk.name,
+      minutes: 0,
+      baseXp: tk.xp,
+      baseGold: tk.gold,
+      mult,
+      xpDelta,
+      goldDelta,
+      date: todayStr(),
+      createdAt: new Date().toISOString()
+    });
+    saveState();
+    renderAll();
+    showToast(`完成「${tk.name}」！+${xpDelta} XP / +${goldDelta} 金幣 (${mult.toFixed(1)}x)`);
+  }
+
+  // ===== 商店購買 / 編輯 =====
+  function buyItem(item) {
+    const t = computeTotals();
+    if (t.gold < item.cost) {
+      showToast("金幣不足！");
+      return;
+    }
+    if (!confirm(`確定花費 ${item.cost} 金幣兌換「${item.name}」？`)) return;
+    state.purchases.push({
+      id: "pur_" + Date.now(),
+      charId: DEFAULT_CHAR_ID,
+      itemId: item.id,
+      itemName: item.name,
+      cost: Number(item.cost),
+      date: todayStr(),
+      createdAt: new Date().toISOString()
+    });
+    saveState();
+    renderAll();
+    showToast(`🎉 成功兌換「${item.name}」！`);
+  }
+
+  function startEditItem(item) {
+    document.getElementById("edit-item-id").value = item.id;
+    document.getElementById("item-name").value = item.name;
+    document.getElementById("item-cost").value = item.cost;
+    document.getElementById("btn-save-item").textContent = "💾 更新商品";
+    document.getElementById("btn-cancel-item").style.display = "block";
+    document.getElementById("item-name").focus();
+  }
+
+  function clearItemForm() {
+    document.getElementById("edit-item-id").value = "";
+    document.getElementById("item-name").value = "";
+    document.getElementById("item-cost").value = "";
+    document.getElementById("btn-save-item").textContent = "💾 儲存商品";
+    document.getElementById("btn-cancel-item").style.display = "none";
+  }
+
+  document.getElementById("btn-cancel-item").addEventListener("click", clearItemForm);
+  document.getElementById("btn-save-item").addEventListener("click", () => {
+    const id = document.getElementById("edit-item-id").value;
+    const name = document.getElementById("item-name").value.trim();
+    const cost = Math.max(1, parseInt(document.getElementById("item-cost").value, 10) || 0);
+    if (!name || !cost) {
+      showToast("請填寫商品名稱與正確金幣數！");
+      return;
+    }
+    if (id) {
+      const target = state.shopItems.find(x => x.id === id);
+      if (target) {
+        target.name = name;
+        target.cost = cost;
+      }
+      showToast("商品已更新！");
+    } else {
+      state.shopItems.push({ id: "sp_" + Date.now(), name, cost });
+      showToast("已新增商品！");
+    }
+    saveState();
+    clearItemForm();
+    renderAll();
+  });
+
+  // ===== 計時器 =====
+  let timerSec = 0;
+  let timerInterval = null;
+  let timerRunning = false;
+
+  const btnStart = document.getElementById("btn-timer-start");
+  const btnPause = document.getElementById("btn-timer-pause");
+  const btnFinish = document.getElementById("btn-timer-finish");
+  const btnReset = document.getElementById("btn-timer-reset");
+  const display = document.getElementById("timer-display");
+
+  function updateTimerDisplay() {
+    const m = String(Math.floor(timerSec / 60)).padStart(2, "0");
+    const s = String(timerSec % 60).padStart(2, "0");
+    display.textContent = `${m}:${s}`;
+  }
+
+  btnStart.addEventListener("click", () => {
+    if (timerRunning) return;
+    timerRunning = true;
+    btnStart.disabled = true;
+    btnPause.disabled = false;
+    btnFinish.disabled = false;
+    timerInterval = setInterval(() => {
+      timerSec++;
+      updateTimerDisplay();
+    }, 1000);
+  });
+
+  btnPause.addEventListener("click", () => {
+    timerRunning = false;
+    clearInterval(timerInterval);
+    btnStart.disabled = false;
+    btnPause.disabled = true;
+  });
+
+  btnFinish.addEventListener("click", () => {
+    timerRunning = false;
+    clearInterval(timerInterval);
+    const skId = document.getElementById("timer-skill").value;
+    const sk = state.skills.find(s => s.id === skId);
+    const subId = document.getElementById("timer-subtask").value;
+    const subTk = state.tasks.find(t => t.id === subId);
+
+    const mins = Math.max(1, Math.round(timerSec / 60));
+    const mult = getNextActionMultiplier();
+    const xpDelta = Math.round(mins * mult);
+    const goldDelta = Math.round(mins * mult);
+
+    state.logs.push({
+      id: "log_" + Date.now(),
+      charId: DEFAULT_CHAR_ID,
+      type: "timer",
+      skillId: skId,
+      skillName: sk ? sk.name : "一般",
+      title: subTk ? `${subTk.name} (${mins}分)` : `${sk ? sk.name : "修練"} (${mins}分)`,
+      minutes: mins,
+      baseXp: mins,
+      baseGold: mins,
+      mult,
+      xpDelta,
+      goldDelta,
+      date: todayStr(),
+      createdAt: new Date().toISOString()
+    });
+    timerSec = 0;
+    updateTimerDisplay();
+    btnStart.disabled = false;
+    btnPause.disabled = true;
+    btnFinish.disabled = true;
+    saveState();
+    renderAll();
+    showToast(`修練 ${mins} 分鐘完成！+${xpDelta} XP / +${goldDelta} 金幣 (${mult.toFixed(1)}x)`);
+  });
+
+  btnReset.addEventListener("click", () => {
+    if (timerSec > 0 && !confirm("確定放棄目前計時？（不會寫入紀錄）")) return;
+    timerRunning = false;
+    clearInterval(timerInterval);
+    timerSec = 0;
+    updateTimerDisplay();
+    btnStart.disabled = false;
+    btnPause.disabled = true;
+    btnFinish.disabled = true;
+  });
+
+  // ===== 設定分頁 =====
+  document.getElementById("btn-save-char").addEventListener("click", () => {
+    const name = document.getElementById("input-char-name").value.trim();
+    if (!name) return;
+    state.character.name = name;
+    saveState();
+    renderAll();
+    showToast("角色名稱已更新！");
+  });
+
+  document.getElementById("btn-add-skill").addEventListener("click", () => {
+    const name = document.getElementById("new-skill-name").value.trim();
+    if (!name) return;
+    state.skills.push({ id: "sk_" + Date.now(), name });
+    document.getElementById("new-skill-name").value = "";
+    saveState();
+    renderAll();
+    showToast(`已新增技能「${name}」`);
+  });
+
+  document.getElementById("btn-add-task").addEventListener("click", () => {
+    const skillId = document.getElementById("new-task-skill").value;
+    const name = document.getElementById("new-task-name").value.trim();
+    const xp = Math.max(1, parseInt(document.getElementById("new-task-xp").value, 10) || 10);
+    const gold = Math.max(0, parseInt(document.getElementById("new-task-gold").value, 10) || 10);
+    if (!skillId || !name) {
+      showToast("請選擇技能並輸入任務名稱！");
+      return;
+    }
+    state.tasks.push({ id: "tk_" + Date.now(), skillId, name, xp, gold });
+    document.getElementById("new-task-name").value = "";
+    saveState();
+    renderAll();
+    showToast(`已新增任務「${name}」`);
+  });
+
+  // ===== 匯出 / 匯入 / 重置 =====
+  document.getElementById("btn-export-json").addEventListener("click", () => {
+    const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = `拉拉的神奇寶貝_備份_${todayStr()}.json`;
+    a.click();
+    showToast("已匯出 JSON 備份！");
+  });
+
+  document.getElementById("btn-import-trigger").addEventListener("click", () => {
+    document.getElementById("import-file").click();
+  });
+
+  document.getElementById("import-file").addEventListener("change", (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      try {
+        const parsed = JSON.parse(reader.result);
+        state = Object.assign(getDefaultState(), parsed);
+        saveState();
+        renderAll();
+        showToast("備份還原成功！");
+      } catch (err) {
+        showToast("JSON 格式錯誤，匯入失敗！");
+      }
+    };
+    reader.readAsText(file);
+    e.target.value = "";
+  });
+
+  document.getElementById("btn-reset-all").addEventListener("click", () => {
+    if (!confirm("確定清空所有紀錄並恢復成初始設定？建議先匯出 JSON 備份！")) return;
+    state = getDefaultState();
+    saveState();
+    renderAll();
+    showToast("已恢復預設狀態！");
+  });
+
+  // ===== 頁籤切換 =====
+  document.querySelectorAll(".nav button").forEach(btn => {
+    btn.addEventListener("click", () => {
+      document.querySelectorAll(".nav button").forEach(b => b.classList.remove("active"));
+      document.querySelectorAll(".tab").forEach(t => t.classList.remove("active"));
+      btn.classList.add("active");
+      document.getElementById(btn.dataset.tab).classList.add("active");
+      window.scrollTo(0, 0);
+    });
+  });
+
+  function esc(str) {
+    return String(str).replace(/[&<>"']/g, s => ({
+      "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+    }[s]));
+  }
+
+  renderAll();
+})();
+</script>
+</body>
+</html>
